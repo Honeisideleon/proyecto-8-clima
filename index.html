@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON_WEATHER // SAT_LINK</title>
+    
+    <!-- Frameworks -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root { --neon: #00f2ff; --bg: #02050e; }
+        body {
+            background-color: var(--bg); color: white;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            margin: 0;
+        }
+        .search-container { width: 100%; max-width: 400px; margin-bottom: 20px; }
+        .form-control {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--neon) !important;
+            color: white !important; font-family: 'Orbitron';
+        }
+        .btn-neon {
+            background: var(--neon); color: black; font-weight: bold;
+            box-shadow: 0 0 15px var(--neon); border: none;
+        }
+        .weather-card {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px);
+            border: 1px solid var(--neon); border-radius: 20px;
+            padding: 30px; text-align: center; width: 100%; max-width: 350px;
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.2);
+        }
+        .temp-val { font-size: 4rem; font-weight: bold; font-family: 'Orbitron'; }
+        .d-none { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container d-flex flex-column align-items-center">
+        <div class="search-container">
+            <div class="input-group">
+                <input type="text" id="cityInput" class="form-control" placeholder="CIUDAD...">
+                <button id="searchBtn" class="btn btn-neon"><i class="fa-solid fa-search"></i></button>
+            </div>
+        </div>
+
+        <div id="weatherCard" class="weather-card d-none">
+            <h2 id="cityName" style="color: var(--neon); font-family: 'Orbitron';">---</h2>
+            <img id="weatherIcon" src="" alt="icon" style="width: 80px;">
+            <h1 id="temp" class="temp-val">--°C</h1>
+            <p id="description" class="text-uppercase">---</p>
+            <div class="row mt-3 border-top pt-3" style="border-color: rgba(0,242,255,0.2) !important;">
+                <div class="col-6 border-end" style="border-color: rgba(0,242,255,0.2) !important;">
+                    <p class="small mb-0">HUMEDAD</p>
+                    <h5 id="humidity">--%</h5>
+                </div>
+                <div class="col-6">
+                    <p class="small mb-0">VIENTO</p>
+                    <h5 id="wind">-- km/h</h5>
+                </div>
+            </div>
+        </div>
+        <div id="errorMsg" class="d-none mt-3 text-danger">CIUDAD NO ENCONTRADA</div>
+    </div>
+
+    <!-- EL JAVASCRIPT AHORA ESTÁ AQUÍ DENTRO, NO NECESITA ARCHIVO EXTERNO -->
+    <script>
+        const API_KEY = "6f8995a72891c659d4396b666aa799a6";
+
+        async function buscar() {
+            const ciudad = document.getElementById('cityInput').value;
+            if(!ciudad) return;
+
+            try {
+                const resp = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${ciudad}&appid=${API_KEY}&units=metric&lang=es`);
+                const data = await resp.json();
+
+                if(data.cod === "404") {
+                    document.getElementById('errorMsg').classList.remove('d-none');
+                    document.getElementById('weatherCard').classList.add('d-none');
+                    return;
+                }
+
+                document.getElementById('errorMsg').classList.add('d-none');
+                document.getElementById('weatherCard').classList.remove('d-none');
+                document.getElementById('cityName').textContent = data.name;
+                document.getElementById('temp').textContent = Math.round(data.main.temp) + "°C";
+                document.getElementById('description').textContent = data.weather[0].description;
+                document.getElementById('humidity').textContent = data.main.humidity + "%";
+                document.getElementById('wind').textContent = data.wind.speed + " km/h";
+                document.getElementById('weatherIcon').src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@4x.png`;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        document.getElementById('searchBtn').addEventListener('click', buscar);
+        document.getElementById('cityInput').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') buscar();
+        });
+    </script>
+</body>
+</html>
